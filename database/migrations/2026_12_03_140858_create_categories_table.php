@@ -14,7 +14,6 @@ return new class extends Migration
         Schema::create('category', function (Blueprint $table) {
             $table->unsignedTinyInteger('category_id')->primary();
             $table->string('category_name', 40)->unique('uq_category_name');
-            $table->string('category_code', 3)->unique('uq_category_code');
         });
     }
 
