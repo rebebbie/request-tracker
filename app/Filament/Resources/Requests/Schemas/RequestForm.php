@@ -45,6 +45,7 @@ class RequestForm
                                     'undo', 'redo'
                                 ],
                             ])
+                            ->placeholder('ex. I have a Windows 11 Dell Laptop that was recently updated. The Wi-Fi sign-in page keeps giving me this error (screenshot attached).')
                             ->fileAttachmentsDisk('public')
                             ->fileAttachmentsDirectory('attachments')
                             ->fileAttachmentsVisibility('private')
