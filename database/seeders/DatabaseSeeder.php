@@ -58,5 +58,12 @@ class DatabaseSeeder extends Seeder
             ['priority_id' => 2, 'priority_name' => 'Medium'],
             ['priority_id' => 3, 'priority_name' => 'High'],
         ]);
+        DB::table('state')->insertOrIgnore([
+            ['state_id' => 1, 'state_name' => 'New'],
+            ['state_id' => 2, 'state_name' => 'In Progress'],
+            ['state_id' => 3, 'state_name' => 'On Hold'],
+            ['state_id' => 4, 'state_name' => 'Resolved'],
+            ['state_id' => 5, 'state_name' => 'Closed'],
+        ]);
     }
 }

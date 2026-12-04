@@ -8,7 +8,7 @@ class Priority extends Model
 {
     protected $table = 'priority';
     protected $primaryKey = 'priority_id';
-    protected $fillable = [
+    protected $guarded = [
         'priority_name',
     ];
 }

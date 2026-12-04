@@ -8,8 +8,7 @@ class Category extends Model
 {
     protected $table = 'category';
     protected $primaryKey = 'category_id';
-    protected $fillable = [
-        'category_code',
+    protected $guarded = [
         'category_name',
     ];
 }
