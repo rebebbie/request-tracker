@@ -13,6 +13,7 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class RequestResource extends Resource
 {
@@ -30,6 +31,12 @@ class RequestResource extends Resource
     public static function table(Table $table): Table
     {
         return RequestsTable::configure($table);
+    }
+    public static function getEloquentQuery(): Builder
+    {
+        //references scopeAccessibleToCurrentUser in Request model to get viewing permissions
+        return parent::getEloquentQuery()
+            ->accessibleToCurrentUser();
     }
 
     public static function getRelations(): array

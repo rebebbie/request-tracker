@@ -87,6 +87,7 @@ class RequestForm
                                         titleAttribute: 'priority_name',
                                         modifyQueryUsing: fn (Builder $query) => $query->orderBy('priority_id'),
                                     )
+                                    ->default(1)
                                     ->required()
                                     ->searchable()
                                     ->preload()

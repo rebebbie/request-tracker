@@ -17,9 +17,10 @@ return new class extends Migration
             $table->text('description');
             $table->unsignedTinyInteger('category_id')->index('idx_request_category_id');
             $table->unsignedTinyInteger('priority_id')->index('idx_request_priority_id');
-            $table->unsignedTinyInteger('state')->default(true);
-            $table->foreignId('requester_id')->nullable()->constrained('users')->nullOnDelete();;
+            $table->unsignedTinyInteger('state_id')->default(true);
+            $table->foreignId('requester_id')->nullable()->constrained('users')->nullOnDelete();
             $table->foreignId('assigned_agent_id')->nullable()->constrained('users')->nullOnDelete();
+            $table->foreignId('last_updated_by_id')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamps();
         });
     }

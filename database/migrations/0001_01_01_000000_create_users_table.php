@@ -19,6 +19,7 @@ return new class extends Migration
             $table->unsignedTinyInteger('user_type_id')->index('idx_user_type_id')->default('0');
             $table->rememberToken();
             $table->timestamps();
+            $table->softDeletes();
         });
 
         Schema::create('password_reset_tokens', function (Blueprint $table) {

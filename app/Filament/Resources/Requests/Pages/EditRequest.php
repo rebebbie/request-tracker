@@ -16,4 +16,18 @@ class EditRequest extends EditRecord
             DeleteAction::make(),
         ];
     }
+    protected function mutateFormDataBeforeSave(array $data): array
+    {
+        $data['last_updated_by_id'] = auth()->id();
+
+        return $data;
+    }
+
+    public function getBreadcrumbs(): array
+    {
+        return [
+            static::getResource()::getUrl() => static::getResource()::getBreadcrumb(),
+            '#' => 'Edit',
+        ];
+    }
 }
