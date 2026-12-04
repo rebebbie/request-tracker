@@ -10,31 +10,40 @@ use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Illuminate\Support\HtmlString;
+use Illuminate\Database\Eloquent\Builder;
 
 class RequestForm
 {
+    /**
+     * Templates the default form used for any Request (seen on create + edit pages).
+     * Relationships stem from the Request model.
+     * Native FilamentPHP fields have built-in server input validation.
+     */
     public static function configure(Schema $schema): Schema
     {
         return $schema
             ->components([
-                Grid::make(2)
-                    ->columnSpanFull()
+                Section::make()
+                    ->heading()
+                    ->hiddenLabel()
                     ->schema([
-                        Section::make()
-                            ->heading()
+                        TextEntry::make('request_notice')
                             ->hiddenLabel()
-                            ->schema([
-                                TextEntry::make('request_notice')
-                                    ->hiddenLabel()
-                                    ->state(new HtmlString(__('messages.request_body')))
-                            ])->columnSpanFull(),
+                            ->state(new HtmlString(__('messages.request_body')))
+                    ])
+                    ->columnSpanFull(),
+                Section::make()
+                    ->heading()
+                    ->hiddenLabel()
+                    ->schema([
                         TextInput::make('title')
                             ->label('Short description of your request')
-                            ->placeholder('ex. I need help resetting my password')
+                            ->placeholder(__('messages.request_title_example'))
                             ->required()
                             ->maxLength(240)
                             ->columnSpanFull(),
                         RichEditor::make('description')
+                            ->validationAttribute('additional information')
                             ->label('Additional information about your request')
                             ->required()
                             ->toolbarButtons([
@@ -45,29 +54,46 @@ class RequestForm
                                     'undo', 'redo'
                                 ],
                             ])
-                            ->placeholder('ex. I have a Windows 11 Dell Laptop that was recently updated. The Wi-Fi sign-in page keeps giving me this error (screenshot attached).')
+                            ->placeholder(__('messages.request_description_example'))
                             ->fileAttachmentsDisk('public')
                             ->fileAttachmentsDirectory('attachments')
                             ->fileAttachmentsVisibility('private')
-                            ->hint('Please include as much relevant information as possible to help us diagnose and resolve your issue faster.')
+                            ->belowLabel(__('messages.request_description_hint'))
                             ->columnSpanFull(),
-                        Select::make('category_id')
-                            ->label('Category')
-                            ->relationship(
-                                name: 'category',
-                                titleAttribute: 'category_name'
-                            )
-                            ->required()
-                            ->columnSpan(1),
-                        Select::make('priority_id')
-                            ->label('Priority')
-                            ->relationship(
-                                name: 'priority',
-                                titleAttribute: 'priority_name'
-                            )
-                            ->required()
-                            ->columnSpan(1),
                     ])
+                    ->columnSpanFull(),
+                Section::make()
+                    ->heading()
+                    ->hiddenLabel()
+                    ->schema([
+                        Grid::make(2)
+                            ->columnSpanFull()
+                            ->schema([
+                                Select::make('category_id')
+                                    ->label('Category')
+                                    ->relationship(
+                                        name: 'category',
+                                        titleAttribute: 'category_name',
+                                        modifyQueryUsing: fn (Builder $query) => $query->orderBy('category_id'),
+                                    )
+                                    ->required()
+                                    ->searchable()
+                                    ->preload()
+                                    ->columnSpan(1),
+                                Select::make('priority_id')
+                                    ->label('Priority')
+                                    ->relationship(
+                                        name: 'priority',
+                                        titleAttribute: 'priority_name',
+                                        modifyQueryUsing: fn (Builder $query) => $query->orderBy('priority_id'),
+                                    )
+                                    ->required()
+                                    ->searchable()
+                                    ->preload()
+                                    ->columnSpan(1),
+                            ])
+                    ])
+                    ->columnSpanFull(),
             ]);
     }
 }

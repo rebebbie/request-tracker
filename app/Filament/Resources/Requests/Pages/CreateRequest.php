@@ -13,12 +13,18 @@ class CreateRequest extends CreateRecord
     {
         return ('Submit a Request');
     }
+    
     protected function mutateFormDataBeforeCreate(array $data): array {
         $requester = auth()->user();
 
         $data['requester_id'] = $requester->id;
 
         return $data;
+    }
+    
+    protected function getRedirectUrl(): string
+    {
+        return $this->getResource()::getUrl('index');
     }
 
 }
