@@ -4,9 +4,11 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\ListRequestsRequest;
+use App\Http\Requests\Api\V1\StoreRequestRequest;
 use App\Http\Resources\V1\RequestResource;
 use App\Models\Request;
-use Illuminate\Http\Request as HttpRequest;
+use App\Services\RequestWorkflow;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class RequestController extends Controller
@@ -32,15 +34,34 @@ class RequestController extends Controller
     /**
      * One request with its activity timeline. Requests the user can't see return 404.
      */
-    public function show(HttpRequest $httpRequest, int $id): RequestResource
+    public function show(int $id): RequestResource
     {
-        $request = Request::query()
+        return new RequestResource($this->findVisible($id) ?? abort(404, 'Request not found.'));
+    }
+
+    /**
+     * Submit a new request as the token's user. Returns it in the same shape as show().
+     */
+    public function store(StoreRequestRequest $httpRequest): JsonResponse
+    {
+        $data = $httpRequest->validated();
+
+        $data['priority_id'] ??= 1;
+
+        $request = app(RequestWorkflow::class)->submit($data, $httpRequest->user());
+
+        return (new RequestResource($this->findVisible($request->request_id)))
+            ->response()
+            ->setStatusCode(201);
+    }
+
+    private function findVisible(int $id): ?Request
+    {
+        return Request::query()
             ->accessibleToCurrentUser()
             ->with(['state', 'priority', 'category', 'last_updated_by'])
             ->with(['activities' => fn ($query) => $query->visibleToCurrentUser()->with('user')])
-            ->when($httpRequest->user()->isAgent(), fn ($query) => $query->with(['requester', 'assigned_agent']))
-            ->find($id) ?? abort(404, 'Request not found.');
-
-        return new RequestResource($request);
+            ->when(auth()->user()->isAgent(), fn ($query) => $query->with(['requester', 'assigned_agent']))
+            ->find($id);
     }
 }

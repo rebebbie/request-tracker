@@ -10,11 +10,32 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 
 /**
- * The only place a request's state or assigned agent is changed.
- * Every change is permission-checked, validated, and recorded in ActivitiesRelationManager
+ * Handles changes to request with server validation
+ * Changes are recorded in ActivitiesRelationManager 
  */
 class RequestWorkflow
 {
+    // submits a new request as $by (Filament's create page and the API both use this)
+    public function submit(array $data, User $by): Request
+    {
+        Gate::forUser($by)->authorize('create', Request::class);
+
+        return DB::transaction(function () use ($data, $by): Request {
+            $request = Request::create([
+                'title' => $data['title'],
+                'description' => $data['description'],
+                'category_id' => $data['category_id'],
+                'priority_id' => $data['priority_id'],
+                'requester_id' => $by->id,
+                'last_updated_by_id' => $by->id,
+            ]);
+
+            $request->addActivity('created', $by, ['body' => $request->description]);
+
+            return $request;
+        });
+    }
+
     public function assign(Request $request, User $agent, User $by): void
     {
         Gate::forUser($by)->authorize('assign', $request);
