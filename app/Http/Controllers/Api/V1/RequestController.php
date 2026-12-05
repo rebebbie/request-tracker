@@ -1,0 +1,30 @@
+<?php
+
+namespace App\Http\Controllers\Api\V1;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\V1\ListRequestsRequest;
+use App\Http\Resources\V1\RequestResource;
+use App\Models\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+
+class RequestController extends Controller
+{
+    /**
+     * List every request the token's user can see: agents see all, requesters see their own.
+     */
+    public function index(ListRequestsRequest $request): AnonymousResourceCollection
+    {
+        $requests = Request::query()
+            ->accessibleToCurrentUser()
+            ->with(['state', 'priority', 'category', 'last_updated_by'])
+            ->when($request->user()->isAgent(), fn ($query) => $query->with(['requester', 'assigned_agent']))
+            ->when($request->validated('state'), fn ($query, $id) => $query->where('state_id', $id))
+            ->when($request->validated('priority'), fn ($query, $id) => $query->where('priority_id', $id))
+            ->when($request->validated('category'), fn ($query, $id) => $query->where('category_id', $id))
+            ->orderByDesc('updated_at')
+            ->get();
+
+        return RequestResource::collection($requests);
+    }
+}

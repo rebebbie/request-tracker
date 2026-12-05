@@ -1,10 +1,15 @@
 <?php
 
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\RequestController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->name('api.v1.')->group(function () {
     Route::post('auth/token', [AuthController::class, 'store'])
         ->middleware('throttle:api-login')
         ->name('auth.token.store');
+
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::get('requests', [RequestController::class, 'index'])->name('requests.index');
+    });
 });
