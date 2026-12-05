@@ -30,7 +30,8 @@ class StatsOverview extends StatsOverviewWidget
                 'code' => $request->getRequestCode(),
                 'updated' => $request->updated_at?->diffForHumans(),
                 'by' => $updated_by,
-                'url' => RequestResource::getUrl('edit', ['record' => $request]),
+                // agents open the edit page, requesters the read-only view page
+                'url' => RequestResource::getUrl(auth()->user()->can('update', $request) ? 'edit' : 'view', ['record' => $request]),
             ];
         })->all();
 

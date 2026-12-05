@@ -5,7 +5,6 @@ namespace App\Filament\Resources\Requests\Pages;
 use App\Filament\Resources\Requests\RequestResource;
 use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;
-use Filament\Resources\Pages\Enums\ContentTabPosition;
 
 class EditRequest extends EditRecord
 {
@@ -67,21 +66,6 @@ class EditRequest extends EditRecord
                 'new_value' => 2,
             ]);
         }
-    }
-
-    // shows the [relation manager] | the [edit form] as tabs
-    // labelled [Progress] | [Details]
-    public function hasCombinedRelationManagerTabsWithContent(): bool
-    {
-        return true;
-    }
-    public function getContentTabLabel(): ?string
-    {
-        return 'Details';
-    }
-    public function getContentTabPosition(): ?ContentTabPosition
-    {
-        return ContentTabPosition::After;
     }
 
     public function getBreadcrumbs(): array

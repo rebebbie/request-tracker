@@ -60,6 +60,12 @@ class ActivitiesRelationManager extends RelationManager
         ]);
     }
 
+    //necessary for "Add Comment" to show for requesters
+    public function isReadOnly(): bool
+    {
+        return false;
+    }
+
     public function table(Table $table): Table
     {
         return $table
@@ -106,7 +112,7 @@ class ActivitiesRelationManager extends RelationManager
                             $action = match (true) {
                                 $record->type === 'created' => 'created this request regarding:',
                                 $record->type === 'comment' => 'commented:',
-                                $record->field === 'description' => 'changed the Description:',
+                                $record->field === 'description' => 'changed the description:',
                                 default => 'changed ' .
                                     (self::FIELD_LABELS[$record->field] ?? $record->field) .
                                     ' from ' .

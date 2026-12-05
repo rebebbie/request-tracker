@@ -38,8 +38,8 @@ class RequestPolicy
      */
     public function update(User $user, Request $request): bool
     {
-        return $request->requester_id === $user->id
-            || $user->isAgent();
+        // requesters can view their requests (see view()) but never edit them
+        return $user->isAgent();
     }
 
     /**

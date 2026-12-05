@@ -9,6 +9,7 @@ use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Actions\ViewAction;
 use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\Select;
 use Filament\Schemas\Components\Grid;
@@ -31,7 +32,7 @@ class RequestsTable
      * requesters cannot see requester_id since
      * each requester can only see their own requests
      *
-     * requesterrs also cannot see assigned_agent_id
+     * requesters also cannot see assigned_agent_id
      * so that they do not attempt to reach out to agents directly
      */
     public static function configure(Table $table): Table
@@ -290,7 +291,10 @@ class RequestsTable
                     ]),
             ])
             ->recordActions([
+                //relevant requesters can view, agents get sent to edit
                 ActionGroup::make([
+                   ViewAction::make('view')
+                       ->hidden(fn (Request $record): bool => auth()->user()->can('update', $record)),
                    EditAction::make('edit'),
 
                 ]),

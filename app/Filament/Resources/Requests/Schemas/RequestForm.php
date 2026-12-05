@@ -31,7 +31,8 @@ class RequestForm
                             ->hiddenLabel()
                             ->state(new HtmlString(__('messages.request_body')))
                     ])
-                    ->columnSpanFull(),
+                    ->columnSpanFull()
+                    ->hiddenOn('edit'),
                 Section::make()
                     ->heading()
                     ->hiddenLabel()
@@ -58,7 +59,10 @@ class RequestForm
                             ->fileAttachmentsDisk('public')
                             ->fileAttachmentsDirectory('attachments')
                             ->fileAttachmentsVisibility('private')
-                            ->belowLabel(__('messages.request_description_hint'))
+                            ->belowLabel(fn (string $operation): ?string => $operation === 'create'
+                                ? __('messages.request_description_hint')
+                                : null
+                            )
                             ->columnSpanFull(),
                     ])
                     ->columnSpanFull(),
