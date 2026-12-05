@@ -18,8 +18,11 @@ class ViewRequest extends ViewRecord
         parent::mount($record);
 
         //agents with 'update' permissions are sent to edit instead of view
-        if (auth()->user()->can('update', $this->getRecord())) {
-            $this->redirect(RequestResource::getUrl('edit', ['record' => $this->getRecord()]));
+        //closed requests are read-only, so everyone stays on view
+        $record = $this->getRecord();
+        if ($record->state_id !== RequestState::Closed->value
+            && auth()->user()->can('update', $record)) {
+            $this->redirect(RequestResource::getUrl('edit', ['record' => $record]));
         }
     }
     public function getHeading(): string|Htmlable|null
@@ -50,7 +53,8 @@ class ViewRequest extends ViewRecord
                 RequestWorkflow::changeState($this->record, $new_state, auth()->user());
                 
                 //reloads page with new information
-                $this->redirect(static::getResource()::getUrl('edit', ['record' => $this->record]));
+                //(mount() forwards agents to edit if the request is still editable)
+                $this->redirect(static::getResource()::getUrl('view', ['record' => $this->record]));
             });
         }
 

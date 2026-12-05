@@ -44,6 +44,7 @@ class AgentPanelProvider extends PanelProvider
             ])
             ->sidebarFullyCollapsibleOnDesktop()
             ->sidebarWidth('15rem')
+            ->globalSearch(false)
             ->discoverWidgets(in: app_path('Filament/Agent/Widgets'), for: 'App\Filament\Agent\Widgets')
             ->widgets([
                 StatsOverview::class,

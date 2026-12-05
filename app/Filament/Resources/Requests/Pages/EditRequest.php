@@ -25,6 +25,19 @@ class EditRequest extends EditRecord
         'priority_id' => 'field_change',
     ];
 
+    public function mount(int | string $record): void
+    {
+        //users who can view but not edit (e.g. closed requests) are sent to view instead of a 403
+        $model = $this->resolveRecord($record);
+        if (! auth()->user()->can('update', $model) && auth()->user()->can('view', $model)) {
+            $this->redirect(RequestResource::getUrl('view', ['record' => $model]));
+
+            return;
+        }
+
+        parent::mount($record);
+    }
+
     protected function getHeaderActions(): array
     {
         return [
@@ -47,7 +60,8 @@ class EditRequest extends EditRecord
 
                     //reloads page with new information
                     $this->redirect(static::getResource()::getUrl('edit', ['record' => $this->record]));
-                }),
+                })
+                ->visible(fn() => auth()->id() != $this->record->assigned_agent_id),
             DeleteAction::make(),
         ];
     }
@@ -106,8 +120,9 @@ class EditRequest extends EditRecord
             ->action(function() use($new_state) {
                 RequestWorkflow::changeState($this->record, $new_state, auth()->user());
                 
-                //reloads page with new information
-                $this->redirect(static::getResource()::getUrl('edit', ['record' => $this->record]));
+                //reloads page with new information; closed requests can't be edited, so show them read-only
+                $page = $new_state === RequestState::Closed ? 'view' : 'edit';
+                $this->redirect(static::getResource()::getUrl($page, ['record' => $this->record]));
             });
         }
 

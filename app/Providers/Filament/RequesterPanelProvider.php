@@ -48,6 +48,7 @@ class RequesterPanelProvider extends PanelProvider
             ->widgets([
                 StatsOverview::class,
             ])
+            ->globalSearch(false)
             ->middleware([
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,

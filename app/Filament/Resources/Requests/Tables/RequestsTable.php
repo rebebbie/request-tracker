@@ -42,6 +42,7 @@ class RequestsTable
 
         return $table
             ->striped()
+            ->searchPlaceholder('Search by Request Title')
             ->columns([
                 TextColumn::make('request_id')
                     ->label('Request Number')
