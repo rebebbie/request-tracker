@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Requests;
 
+use App\Filament\Resources\Requests\RelationManagers\ActivitiesRelationManager;
 use App\Filament\Resources\Requests\Pages\CreateRequest;
 use App\Filament\Resources\Requests\Pages\EditRequest;
 use App\Filament\Resources\Requests\Pages\ListRequests;
@@ -42,7 +43,7 @@ class RequestResource extends Resource
     public static function getRelations(): array
     {
         return [
-            //
+            ActivitiesRelationManager::class,
         ];
     }
 

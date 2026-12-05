@@ -268,7 +268,7 @@ class RequestsTable
             ->deferFilters(false)
             ->persistFiltersInSession()
             ->filtersFormColumns(1)
-            ->filtersFormWidth(Width::SixExtraLarge) 
+            ->filtersFormWidth(Width::SixExtraLarge)
             ->filtersFormSchema(fn (array $filters): array => [
                 Grid::make(3)
                     ->columnSpanFull()

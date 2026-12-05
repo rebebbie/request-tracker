@@ -24,6 +24,12 @@ class CreateRequest extends CreateRecord
         return $data;
     }
 
+    // first entry in the Progress tab; the timeline shows request.description for it
+    protected function afterCreate(): void
+    {
+        $this->record->addActivity('created', auth()->user());
+    }
+
     protected function getRedirectUrl(): string
     {
         return $this->getResource()::getUrl('index');

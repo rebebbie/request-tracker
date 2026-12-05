@@ -5,6 +5,9 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Facades\DB;
 
 class Request extends Model
 {
@@ -36,7 +39,6 @@ class Request extends Model
         return $this->belongsTo(State::class, 'state_id', 'state_id');
     }
 
-
     // withTrashed() needed for tracking soft-deleted users
     public function requester(): BelongsTo
     {
@@ -46,10 +48,41 @@ class Request extends Model
     {
         return $this->belongsTo(User::class, 'assigned_agent_id')->withTrashed();
     }
-    // withTrashed() allows for tracking soft-deleted users
     public function last_updated_by(): BelongsTo
     {
         return $this->belongsTo(User::class, 'last_updated_by_id')->withTrashed();
+    }
+
+    public function activities(): HasMany
+    {
+        return $this->hasMany(RequestActivity::class, 'request_id', 'request_id')
+            ->orderByDesc('created_at');
+    }
+
+    // the timeline's first "activity" pulls from the created request
+    public function initialActivity(): HasOne
+    {
+        return $this->hasOne(RequestActivity::class, 'request_id', 'request_id')
+            ->where('type', 'created');
+    }
+
+
+    // Updates the request's activity timeline (under Progress)
+    public function addActivity(string $type, ?User $user, array $details = []): RequestActivity
+    {
+        return DB::transaction(function () use ($type, $user, $details): RequestActivity {
+            $activity = $this->activities()->create([
+                'type' => $type,
+                'user_id' => $user?->id,
+                ...$details,
+            ]);
+
+            //updates updated_at and last_updated_by_id even if nothing else changed
+            $this->last_updated_by_id = $user?->id;
+            $this->touch();
+
+            return $activity;
+        });
     }
 
     public function getRequestCode(): string
@@ -60,7 +93,6 @@ class Request extends Model
     }
 
     // requests the current user created or is assigned to
-    // used for agent dashboard stats
     public function scopeAttachedToCurrentUser(Builder $query): Builder
     {
         return $query->where(fn (Builder $q) => $q
