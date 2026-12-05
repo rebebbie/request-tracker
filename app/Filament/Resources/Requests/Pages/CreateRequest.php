@@ -19,7 +19,6 @@ class CreateRequest extends CreateRecord
 
         $data['requester_id'] = $requester->id;
         $data['last_updated_by_id'] = $requester->id;
-        $data['state_id'] = 1;
 
         return $data;
     }

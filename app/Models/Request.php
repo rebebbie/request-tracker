@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\RequestState;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -18,10 +19,14 @@ class Request extends Model
         'description',
         'category_id',
         'priority_id',
-        'state_id',
         'requester_id',
-        'assigned_agent_id',
         'last_updated_by_id',
+    ];
+
+    // requests start as New
+    // after that, state and agent only change through app\Services\RequestWorkflow
+    protected $attributes = [
+        'state_id' => RequestState::New->value,
     ];
     protected $guarded = [
         'is_active',
@@ -67,7 +72,7 @@ class Request extends Model
     }
 
 
-    // Updates the request's activity timeline (under Progress)
+    // Updates the request's activity timeline (displayed using ActivitiesRelationManager)
     public function addActivity(string $type, ?User $user, array $details = []): RequestActivity
     {
         return DB::transaction(function () use ($type, $user, $details): RequestActivity {

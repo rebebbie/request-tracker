@@ -3,26 +3,50 @@
 namespace App\Filament\Resources\Requests\Pages;
 
 use App\Filament\Resources\Requests\RequestResource;
+use App\Services\RequestWorkflow;
+use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
+use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
+use Filament\Support\Icons\Heroicon;
+use Illuminate\Validation\ValidationException;
 
 class EditRequest extends EditRecord
 {
     protected static string $resource = RequestResource::class;
 
     // fields whose changes appear in the Progress tab, and the activity type each is recorded as
+    // (state and assigned agent are changed and logged by RequestWorkflow, not this page)
     private const TRACKED_FIELDS = [
         'title' => 'field_change',
         'description' => 'field_change',
         'category_id' => 'field_change',
         'priority_id' => 'field_change',
-        'state_id' => 'state_change',
-        'assigned_agent_id' => 'assigned',
     ];
 
     protected function getHeaderActions(): array
     {
         return [
+            Action::make('assignToMe')
+                ->label('Assign to me')
+                ->icon(Heroicon::OutlinedUserPlus)
+                ->action(function (): void {
+                    try {
+                        app(RequestWorkflow::class)->assign($this->record, auth()->user(), auth()->user());
+                    } catch (ValidationException $exception) {
+                        Notification::make()
+                            ->title(collect($exception->errors())->flatten()->first())
+                            ->danger()
+                            ->send();
+
+                        return;
+                    }
+
+                    Notification::make()->title('Assigned to you')->success()->send();
+
+                    //reloads page with new information
+                    $this->redirect(static::getResource()::getUrl('edit', ['record' => $this->record]));
+                }),
             DeleteAction::make(),
         ];
     }
@@ -50,20 +74,6 @@ class EditRequest extends EditRecord
                 'field' => $field,
                 'old_value' => $oldValues[$field] ?? null,
                 'new_value' => $newValues[$field],
-            ]);
-        }
-
-        // assigning an agent to a "New" request automatically changes it to "In Progress"
-        $agentWasAssigned = filled($newValues['assigned_agent_id'] ?? null);
-
-        if ($agentWasAssigned && (int) $request->state_id === 1) {
-            $request->state_id = 2;
-            $request->save();
-
-            $request->addActivity('state_change', null, [
-                'field' => 'state_id',
-                'old_value' => 1,
-                'new_value' => 2,
             ]);
         }
     }

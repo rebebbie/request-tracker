@@ -31,7 +31,7 @@ class ActivitiesRelationManager extends RelationManager
 {
     protected static string $relationship = 'activities';
 
-    protected static ?string $title = 'Progress';
+    protected static ?string $title = 'Request Activity';
 
     private const FIELD_LABELS = [
         'title' => 'Title',
@@ -69,7 +69,6 @@ class ActivitiesRelationManager extends RelationManager
     public function table(Table $table): Table
     {
         return $table
-            ->heading(fn (): string => $this->getOwnerRecord()->title)
             ->modifyQueryUsing(function (Builder $query): Builder {
                 if (! auth()->user()->isAgent()) {
                     $query->where('is_internal_comment', false);

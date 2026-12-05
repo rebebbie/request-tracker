@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\Enums\RequestState;
 use App\Models\Request;
 use App\Models\User;
 use Illuminate\Auth\Access\Response;
@@ -38,8 +39,18 @@ class RequestPolicy
      */
     public function update(User $user, Request $request): bool
     {
-        // requesters can view their requests (see view()) but never edit them
-        return $user->isAgent();
+        // requesters can view their requests (see view()) but never edit them;
+        // nobody can change a Closed request
+        return $user->isAgent()
+            && (int) $request->state_id !== RequestState::Closed->value;
+    }
+
+    /**
+     * Determine whether the user can assign an agent to the request.
+     */
+    public function assign(User $user, Request $request): bool
+    {
+        return $this->update($user, $request); // same rule: agents only, and not Closed
     }
 
     /**
