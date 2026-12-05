@@ -32,8 +32,12 @@ class RequesterPanelProvider extends PanelProvider
             ->login()
             ->brandName('Home')
             ->colors([
-                'primary' => Color::Blue,
-                'warning' => Color::Amber,
+                'primary' => Color::hex('#1e3765'),
+                'danger' => Color::hex('#dc4633'),
+                'gray' => Color::hex('#d0d1c9'),
+                'info' => Color::hex('#007894'),
+                'success' => Color::hex('#8dbf2e'),
+                'warning' => Color::hex('#f1c500'),
             ])
             ->topNavigation()
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
@@ -41,7 +45,6 @@ class RequesterPanelProvider extends PanelProvider
             ->pages([
                 HomeDashboard::class,
             ])
-//            ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
             ->widgets([
                 StatsOverview::class,
             ])

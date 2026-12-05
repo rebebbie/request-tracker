@@ -29,7 +29,12 @@ class AgentPanelProvider extends PanelProvider
             ->path('agent')
             ->brandName('Home')
             ->colors([
-                'primary' => Color::Blue,
+                'primary' => Color::hex('#1e3765'),
+                'danger' => Color::hex('#dc4633'),
+                'gray' => Color::hex('#d0d1c9'),
+                'info' => Color::hex('#007894'),
+                'success' => Color::hex('#8dbf2e'),
+                'warning' => Color::hex('#f1c500'),
             ])
             ->discoverResources(in: app_path('Filament/Agent/Resources'), for: 'App\Filament\Agent\Resources')
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')

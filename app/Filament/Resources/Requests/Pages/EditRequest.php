@@ -14,6 +14,7 @@ class EditRequest extends EditRecord
     // fields whose changes appear in the Progress tab, and the activity type each is recorded as
     private const TRACKED_FIELDS = [
         'title' => 'field_change',
+        'description' => 'field_change',
         'category_id' => 'field_change',
         'priority_id' => 'field_change',
         'state_id' => 'state_change',
@@ -43,7 +44,7 @@ class EditRequest extends EditRecord
 
         foreach (self::TRACKED_FIELDS as $field => $type) {
             if (! array_key_exists($field, $newValues)) {
-                continue; // this field didn't change
+                continue;
             }
 
             $request->addActivity($type, $user, [

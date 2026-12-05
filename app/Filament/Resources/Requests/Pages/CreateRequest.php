@@ -24,10 +24,12 @@ class CreateRequest extends CreateRecord
         return $data;
     }
 
-    // first entry in the Progress tab; the timeline shows request.description for it
     protected function afterCreate(): void
     {
-        $this->record->addActivity('created', auth()->user());
+        // keep a copy of the original description, so later edits don't change the first card
+        $this->record->addActivity('created', auth()->user(), [
+            'body' => $this->record->description,
+        ]);
     }
 
     protected function getRedirectUrl(): string
