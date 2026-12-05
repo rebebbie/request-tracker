@@ -16,7 +16,7 @@ return new class extends Migration
             $table->string('name');
             $table->string('email')->unique();
             $table->string('password');
-            $table->unsignedTinyInteger('user_type_id')->index('idx_user_type_id')->default('0');
+            $table->unsignedTinyInteger('user_type_id')->index('idx_user_type_id')->default('2');
             $table->rememberToken();
             $table->timestamps();
             $table->softDeletes();
