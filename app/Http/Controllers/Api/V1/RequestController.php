@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\RequestState;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\ListRequestsRequest;
 use App\Http\Requests\Api\V1\StoreRequestRequest;
+use App\Http\Requests\Api\V1\UpdateRequestRequest;
 use App\Http\Resources\V1\RequestResource;
 use App\Models\Request;
 use App\Services\RequestWorkflow;
@@ -53,6 +55,24 @@ class RequestController extends Controller
         return (new RequestResource($this->findVisible($request->request_id)))
             ->response()
             ->setStatusCode(201);
+    }
+
+    /**
+     * Change a request's state. RequestWorkflow::changeState() checks the policy (403)
+     * and the allowed transitions (422).
+     */
+    public function update(UpdateRequestRequest $httpRequest, int $id): RequestResource
+    {
+        $request = $this->findVisible($id) ?? abort(404, 'Request not found.');
+
+        RequestWorkflow::changeState(
+            $request,
+            RequestState::from($httpRequest->validated('state_id')),
+            $httpRequest->user(),
+        );
+
+        // look it up again so the response has the new state and state_change activity
+        return new RequestResource($this->findVisible($id));
     }
 
     private function findVisible(int $id): ?Request

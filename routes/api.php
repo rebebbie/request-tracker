@@ -13,5 +13,6 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         Route::get('requests', [RequestController::class, 'index'])->name('requests.index');
         Route::post('requests', [RequestController::class, 'store'])->name('requests.store');
         Route::get('requests/{id}', [RequestController::class, 'show'])->whereNumber('id')->name('requests.show');
+        Route::patch('requests/{id}', [RequestController::class, 'update'])->whereNumber('id')->name('requests.update');
     });
 });
