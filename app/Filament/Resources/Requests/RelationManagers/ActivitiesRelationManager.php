@@ -2,11 +2,7 @@
 
 namespace App\Filament\Resources\Requests\RelationManagers;
 
-use App\Models\Category;
-use App\Models\Priority;
 use App\Models\RequestActivity;
-use App\Models\State;
-use App\Models\User;
 use Filament\Actions\CreateAction;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\RichEditor\RichContentRenderer;
@@ -32,15 +28,6 @@ class ActivitiesRelationManager extends RelationManager
     protected static string $relationship = 'activities';
 
     protected static ?string $title = 'Request Activity';
-
-    private const FIELD_LABELS = [
-        'title' => 'Title',
-        'description' => 'Description',
-        'category_id' => 'Category',
-        'priority_id' => 'Priority',
-        'state_id' => 'State',
-        'assigned_agent_id' => 'Assigned Agent',
-    ];
 
     // the form in the "Add comment" pop-up
     public function form(Schema $schema): Schema
@@ -69,13 +56,7 @@ class ActivitiesRelationManager extends RelationManager
     public function table(Table $table): Table
     {
         return $table
-            ->modifyQueryUsing(function (Builder $query): Builder {
-                if (! auth()->user()->isAgent()) {
-                    $query->where('is_internal_comment', false);
-                }
-
-                return $query;
-            })
+            ->modifyQueryUsing(fn (Builder $query): Builder => $query->visibleToCurrentUser())
             ->headerActions([
                 CreateAction::make()
                     ->label('Add Comment')
@@ -113,11 +94,11 @@ class ActivitiesRelationManager extends RelationManager
                                 $record->type === 'comment' => 'commented:',
                                 $record->field === 'description' => 'changed the description:',
                                 default => 'changed ' .
-                                    (self::FIELD_LABELS[$record->field] ?? $record->field) .
+                                    (RequestActivity::FIELD_LABELS[$record->field] ?? $record->field) .
                                     ' from ' .
-                                    $this->displayValue($record->field, $record->old_value) .
+                                    RequestActivity::displayValue($record->field, $record->old_value) .
                                     ' -> ' .
-                                    $this->displayValue($record->field, $record->new_value),
+                                    RequestActivity::displayValue($record->field, $record->new_value),
                             };
 
                             return "{$name} @ {$when}: {$action}";
@@ -179,22 +160,5 @@ class ActivitiesRelationManager extends RelationManager
                         ->extraAttributes(['style' => 'align-items: stretch;']),
                 ]),
             ]);
-    }
-
-    private function displayValue(string $field, ?string $value): string
-    {
-        if (blank($value)) {
-            return 'None';
-        }
-
-        $name = match ($field) {
-            'category_id' => Category::find($value)?->category_name,
-            'priority_id' => Priority::find($value)?->priority_name,
-            'state_id' => State::find($value)?->state_name,
-            'assigned_agent_id' => User::withTrashed()->find($value)?->name,
-            default => $value,
-        };
-
-        return $name ?? '(removed)';
     }
 }

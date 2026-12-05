@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\ListRequestsRequest;
 use App\Http\Resources\V1\RequestResource;
 use App\Models\Request;
+use Illuminate\Http\Request as HttpRequest;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class RequestController extends Controller
@@ -26,5 +27,20 @@ class RequestController extends Controller
             ->get();
 
         return RequestResource::collection($requests);
+    }
+
+    /**
+     * One request with its activity timeline. Requests the user can't see return 404.
+     */
+    public function show(HttpRequest $httpRequest, int $id): RequestResource
+    {
+        $request = Request::query()
+            ->accessibleToCurrentUser()
+            ->with(['state', 'priority', 'category', 'last_updated_by'])
+            ->with(['activities' => fn ($query) => $query->visibleToCurrentUser()->with('user')])
+            ->when($httpRequest->user()->isAgent(), fn ($query) => $query->with(['requester', 'assigned_agent']))
+            ->find($id) ?? abort(404, 'Request not found.');
+
+        return new RequestResource($request);
     }
 }

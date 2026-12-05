@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -12,6 +13,16 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class RequestActivity extends Model
 {
     const UPDATED_AT = null;
+
+    // display labels for the fields tracked in field/state/assignment changes
+    public const FIELD_LABELS = [
+        'title' => 'Title',
+        'description' => 'Description',
+        'category_id' => 'Category',
+        'priority_id' => 'Priority',
+        'state_id' => 'State',
+        'assigned_agent_id' => 'Assigned Agent',
+    ];
 
     protected $table = 'request_activity';
     protected $primaryKey = 'request_activity_id';
@@ -44,5 +55,33 @@ class RequestActivity extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id')->withTrashed();
+    }
+
+    // internal comments are for agents only
+    public function scopeVisibleToCurrentUser(Builder $query): Builder
+    {
+        if (auth()->user()?->isAgent()) {
+            return $query;
+        }
+
+        return $query->where('is_internal_comment', false);
+    }
+
+    // turns a stored old/new value into readable text, e.g. a state id into its name
+    public static function displayValue(string $field, ?string $value): string
+    {
+        if (blank($value)) {
+            return 'None';
+        }
+
+        $name = match ($field) {
+            'category_id' => Category::find($value)?->category_name,
+            'priority_id' => Priority::find($value)?->priority_name,
+            'state_id' => State::find($value)?->state_name,
+            'assigned_agent_id' => User::withTrashed()->find($value)?->name,
+            default => $value,
+        };
+
+        return $name ?? '(removed)';
     }
 }

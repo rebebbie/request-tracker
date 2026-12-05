@@ -46,6 +46,15 @@ class RequestPolicy
     }
 
     /**
+     * Determine whether the user can change the request's state_id. 
+     */
+    public function changeState(User $user, Request $request): bool
+    {
+        return ($user->isAgent() || $request->requester_id === $user->id)
+            && (int) $request->state_id !== RequestState::Closed->value;
+    }
+
+    /**
      * Determine whether the user can assign an agent to the request.
      */
     public function assign(User $user, Request $request): bool
