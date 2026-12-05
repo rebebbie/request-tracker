@@ -2,8 +2,12 @@
 
 namespace App\Filament\Resources\Requests\Pages;
 
+use App\Enums\RequestState;
 use App\Filament\Resources\Requests\RequestResource;
+use App\Services\RequestWorkflow;
 use Filament\Resources\Pages\ViewRecord;
+use Filament\Actions\Action;
+use Illuminate\Contracts\Support\Htmlable;
 
 class ViewRequest extends ViewRecord
 {
@@ -17,6 +21,40 @@ class ViewRequest extends ViewRecord
         if (auth()->user()->can('update', $this->getRecord())) {
             $this->redirect(RequestResource::getUrl('edit', ['record' => $this->getRecord()]));
         }
+    }
+    public function getHeading(): string|Htmlable|null
+    {
+        return "View Request: {$this->record->getRequestCode()}";
+    }
+
+    public function getHeaderActions(): array
+    {
+        $state_transitions = auth()->user()->isAgent() ?
+            RequestState::agentTransitions() :
+            RequestState::requesterTransitions();
+
+        $allow_transitions = $state_transitions[$this->record->state_id] ?? [];
+        $actions = [];
+
+        foreach($allow_transitions as $new_state) {
+            $actions[] = Action::make('state_' . $new_state->name)
+            ->label(match($new_state->name){
+                'InProgress' => 'Mark as In Progress',
+                default => 'Close Request'
+            })
+            ->color(match($new_state->name){
+                'InProgress' => 'warning',
+                default => 'success'
+            })
+            ->action(function() use($new_state) {
+                RequestWorkflow::changeState($this->record, $new_state, auth()->user());
+                
+                //reloads page with new information
+                $this->redirect(static::getResource()::getUrl('edit', ['record' => $this->record]));
+            });
+        }
+
+        return $actions;
     }
 
     public function getBreadcrumbs(): array

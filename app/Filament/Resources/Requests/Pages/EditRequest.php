@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Requests\Pages;
 
+use App\Enums\RequestState;
 use App\Filament\Resources\Requests\RequestResource;
 use App\Services\RequestWorkflow;
 use Filament\Actions\Action;
@@ -77,6 +78,42 @@ class EditRequest extends EditRecord
             ]);
         }
     }
+    protected function getFormActions(): array
+    {
+        $state_transitions = auth()->user()->isAgent() ?
+            RequestState::agentTransitions() :
+            RequestState::requesterTransitions();
+
+        $allow_transitions = $state_transitions[$this->record->state_id] ?? [];
+        $actions = [$this->getSaveFormAction()];
+
+        foreach($allow_transitions as $new_state) {
+            $actions[] = Action::make('state_' . $new_state->name)
+            ->label(match($new_state->name){
+                'New' => 'New',
+                'InProgress' => 'Mark as In Progress',
+                'OnHold' => 'Put Request On Hold',
+                'Resolved' => 'Mark as Resolved',
+                default => 'Close Request'
+            })
+            ->color(match($new_state->name){
+                'New' => 'info',
+                'InProgress' => 'warning',
+                'OnHold' => 'danger',
+                'Resolved' => 'success',
+                default => 'gray'
+            })
+            ->action(function() use($new_state) {
+                RequestWorkflow::changeState($this->record, $new_state, auth()->user());
+                
+                //reloads page with new information
+                $this->redirect(static::getResource()::getUrl('edit', ['record' => $this->record]));
+            });
+        }
+
+        $actions[] = $this->getCancelFormAction()->label('Back to Requests');
+        return $actions;
+    }
 
     public function getBreadcrumbs(): array
     {
@@ -85,4 +122,5 @@ class EditRequest extends EditRecord
             '#' => 'Edit',
         ];
     }
+    
 }

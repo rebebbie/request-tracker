@@ -12,7 +12,7 @@ use Illuminate\Validation\ValidationException;
 /**
  * The only place a request's state or assigned agent is changed.
  * Every change is permission-checked, validated, and recorded in ActivitiesRelationManager
- * if $by is null ==> system made an automatic change.
+ * if $by is null, it means system made an automatic change.
  * todo: needs to handle 'null' call from a page or API, since System skips the permission check.
  */
 class RequestWorkflow
@@ -59,7 +59,7 @@ class RequestWorkflow
         $request->refresh();
     }
 
-    public function changeState(Request $request, RequestState $newState, ?User $by): void
+    public static function changeState(Request $request, RequestState $newState, ?User $by): void
     {
         if ($by !== null) {
             Gate::forUser($by)->authorize('update', $request);
@@ -67,8 +67,16 @@ class RequestWorkflow
 
         $currentState = RequestState::from((int) $request->state_id);
 
-        if (! $currentState->canChangeTo($newState)) {
-            throw ValidationException::withMessages(['state_id' => "A request can't go from {$currentState->name} to {$newState->name}."]);
+        if ($currentState === $newState) {
+            throw ValidationException::withMessages(['state_id' => "This request is already {$currentState->name}."]);
+        }
+        
+        $userCanChange = $by->isAgent() ? 
+            $currentState->agentCanChangeTo($newState) : 
+            $currentState->requesterCanChangeTo($newState);
+            
+        if (! $userCanChange) {
+            throw ValidationException::withMessages(['state_id' => "You cannot change this request from {$currentState->name} to {$newState->name}."]);
         }
 
         DB::transaction(function () use ($request, $currentState, $newState, $by): void {
