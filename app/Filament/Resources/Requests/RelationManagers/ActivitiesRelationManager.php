@@ -37,9 +37,7 @@ class ActivitiesRelationManager extends RelationManager
                 ->hiddenLabel()
                 ->placeholder('Add a comment…')
                 ->required()
-                ->fileAttachmentsDisk('local')
-                ->fileAttachmentsVisibility('private')
-                ->fileAttachmentsDirectory('comment-attachments')
+                ->fileAttachments(false)
                 ->columnSpanFull(),
             Toggle::make('is_internal_comment')
                 ->label('Internal comment (only agents can see this)')
@@ -126,11 +124,8 @@ class ActivitiesRelationManager extends RelationManager
                         ->view('filament.tables.columns.comment-box')
                         ->state(function (RequestActivity $record): ?RichContentRenderer {
                             return match ($record->type) {
-                                'created' => RichContentRenderer::make($record->body ?? $this->getOwnerRecord()->description)
-                                    ->fileAttachmentsDisk('public'),
-                                'comment' => RichContentRenderer::make($record->body)
-                                    ->fileAttachmentsDisk('local')
-                                    ->fileAttachmentsVisibility('private'),
+                                'created' => RichContentRenderer::make($record->body ?? $this->getOwnerRecord()->description),
+                                'comment' => RichContentRenderer::make($record->body),
                                 default => null,
                             };
                         }),
@@ -141,7 +136,7 @@ class ActivitiesRelationManager extends RelationManager
                             ->view('filament.tables.columns.comment-box')
                             ->viewData(['cardClass' => 'request-change-card request-change-card-old'])
                             ->state(fn (RequestActivity $record): ?RichContentRenderer => $record->field === 'description'
-                                ? RichContentRenderer::make($record->old_value)->fileAttachmentsDisk('public')
+                                ? RichContentRenderer::make($record->old_value)
                                 : null),
                         IconColumn::make('description_arrow')
                             ->state(fn (RequestActivity $record): ?bool => $record->field === 'description' ? true : null)
@@ -153,7 +148,7 @@ class ActivitiesRelationManager extends RelationManager
                             ->view('filament.tables.columns.comment-box')
                             ->viewData(['cardClass' => 'request-change-card request-change-card-new'])
                             ->state(fn (RequestActivity $record): ?RichContentRenderer => $record->field === 'description'
-                                ? RichContentRenderer::make($record->new_value)->fileAttachmentsDisk('public')
+                                ? RichContentRenderer::make($record->new_value)
                                 : null),
                     ])
                         ->from('md')

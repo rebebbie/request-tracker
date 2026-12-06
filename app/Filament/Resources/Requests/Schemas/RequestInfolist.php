@@ -29,8 +29,7 @@ class RequestInfolist
                                     ->columnSpanFull(),
                                 TextEntry::make('description')
                                     ->label('Description')
-                                    ->state(fn ($record) => RichContentRenderer::make($record->description)
-                                        ->fileAttachmentsDisk('public'))
+                                    ->state(fn ($record) => RichContentRenderer::make($record->description))
                                     ->columnSpanFull(),
                                 TextEntry::make('category.category_name')
                                     ->label('Category')

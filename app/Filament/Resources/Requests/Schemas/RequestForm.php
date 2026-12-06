@@ -51,14 +51,11 @@ class RequestForm
                                 [
                                     'bold', 'italic', 'underline', 'strike', 'link',
                                     'blockquote', 'codeBlock', 'bulletList', 'orderedList',
-                                    'attachFiles',
                                     'undo', 'redo'
                                 ],
                             ])
                             ->placeholder(__('messages.request_description_example'))
-                            ->fileAttachmentsDisk('public')
-                            ->fileAttachmentsDirectory('attachments')
-                            ->fileAttachmentsVisibility('private')
+                            ->fileAttachments(false)
                             ->belowLabel(fn (string $operation): ?string => $operation === 'create'
                                 ? __('messages.request_description_hint')
                                 : null
