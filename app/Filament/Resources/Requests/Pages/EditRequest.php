@@ -127,14 +127,23 @@ class EditRequest extends EditRecord
                 'Resolved' => 'success',
                 default => 'gray'
             })
-            ->schema($new_state === RequestState::OnHold ? [
-                Textarea::make('reason')
-                    ->label('Hold reason')
-                    ->required()
-                    ->maxLength(1000),
-            ] : null)
+            ->schema(match ($new_state) {
+                RequestState::OnHold => [
+                    Textarea::make('note')
+                        ->label('Hold reason')
+                        ->required()
+                        ->maxLength(1000),
+                ],
+                RequestState::Resolved => [
+                    Textarea::make('note')
+                        ->label('Resolution notes')
+                        ->required()
+                        ->maxLength(1000),
+                ],
+                default => null,
+            })
             ->action(function(array $data) use($new_state) {
-                RequestWorkflow::changeState($this->record, $new_state, auth()->user(), $data['reason'] ?? null);
+                RequestWorkflow::changeState($this->record, $new_state, auth()->user(), $data['note'] ?? null);
                 
                 //reloads page with new information; closed requests can't be edited, so show them read-only
                 $page = $new_state === RequestState::Closed ? 'view' : 'edit';

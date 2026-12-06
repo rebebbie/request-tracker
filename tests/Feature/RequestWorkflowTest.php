@@ -50,7 +50,7 @@ class RequestWorkflowTest extends TestCase
         $request = $this->submitRequest($requester);
 
         RequestWorkflow::changeState($request, RequestState::InProgress, $agent);
-        RequestWorkflow::changeState($request, RequestState::Resolved, $agent);
+        RequestWorkflow::changeState($request, RequestState::Resolved, $agent, 'Fixed');
 
         $this->assertRequestHasState($request, RequestState::Resolved, $agent);
         $this->assertStateChangeRecorded($request, RequestState::InProgress, RequestState::Resolved, $agent);
@@ -77,7 +77,7 @@ class RequestWorkflowTest extends TestCase
         $request = $this->submitRequest($requester);
 
         RequestWorkflow::changeState($request, RequestState::InProgress, $agent);
-        RequestWorkflow::changeState($request, RequestState::Resolved, $agent);
+        RequestWorkflow::changeState($request, RequestState::Resolved, $agent, 'Fixed');
         RequestWorkflow::changeState($request, RequestState::Closed, $agent);
 
         $this->assertRequestHasState($request, RequestState::Closed, $agent);
@@ -228,7 +228,7 @@ class RequestWorkflowTest extends TestCase
         $request = $this->submitRequest($requester);
 
         RequestWorkflow::changeState($request, RequestState::InProgress, $agent);
-        RequestWorkflow::changeState($request, RequestState::Resolved, $agent);
+        RequestWorkflow::changeState($request, RequestState::Resolved, $agent, 'Fixed');
 
         $this->assertThrows(
             fn () => RequestWorkflow::changeState($request, RequestState::New, $agent),
@@ -246,7 +246,7 @@ class RequestWorkflowTest extends TestCase
         $request = $this->submitRequest($requester);
 
         RequestWorkflow::changeState($request, RequestState::InProgress, $agent);
-        RequestWorkflow::changeState($request, RequestState::Resolved, $agent);
+        RequestWorkflow::changeState($request, RequestState::Resolved, $agent, 'Fixed');
 
         $this->assertThrows(
             fn () => RequestWorkflow::changeState($request, RequestState::InProgress, $agent),
@@ -264,7 +264,7 @@ class RequestWorkflowTest extends TestCase
         $request = $this->submitRequest($requester);
 
         RequestWorkflow::changeState($request, RequestState::InProgress, $agent);
-        RequestWorkflow::changeState($request, RequestState::Resolved, $agent);
+        RequestWorkflow::changeState($request, RequestState::Resolved, $agent, 'Fixed');
 
         $this->assertThrows(
             fn () => RequestWorkflow::changeState($request, RequestState::OnHold, $agent),
@@ -282,7 +282,7 @@ class RequestWorkflowTest extends TestCase
         $request = $this->submitRequest($requester);
 
         RequestWorkflow::changeState($request, RequestState::InProgress, $agent);
-        RequestWorkflow::changeState($request, RequestState::Resolved, $agent);
+        RequestWorkflow::changeState($request, RequestState::Resolved, $agent, 'Fixed');
         RequestWorkflow::changeState($request, RequestState::Closed, $agent);
 
         $this->assertThrows(
@@ -301,7 +301,7 @@ class RequestWorkflowTest extends TestCase
         $request = $this->submitRequest($requester);
 
         RequestWorkflow::changeState($request, RequestState::InProgress, $agent);
-        RequestWorkflow::changeState($request, RequestState::Resolved, $agent);
+        RequestWorkflow::changeState($request, RequestState::Resolved, $agent, 'Fixed');
         RequestWorkflow::changeState($request, RequestState::Closed, $agent);
 
         $this->assertThrows(
@@ -320,7 +320,7 @@ class RequestWorkflowTest extends TestCase
         $request = $this->submitRequest($requester);
 
         RequestWorkflow::changeState($request, RequestState::InProgress, $agent);
-        RequestWorkflow::changeState($request, RequestState::Resolved, $agent);
+        RequestWorkflow::changeState($request, RequestState::Resolved, $agent, 'Fixed');
         RequestWorkflow::changeState($request, RequestState::Closed, $agent);
 
         $this->assertThrows(
@@ -339,7 +339,7 @@ class RequestWorkflowTest extends TestCase
         $request = $this->submitRequest($requester);
 
         RequestWorkflow::changeState($request, RequestState::InProgress, $agent);
-        RequestWorkflow::changeState($request, RequestState::Resolved, $agent);
+        RequestWorkflow::changeState($request, RequestState::Resolved, $agent, 'Fixed');
         RequestWorkflow::changeState($request, RequestState::Closed, $agent);
 
         $this->assertThrows(

@@ -26,7 +26,7 @@ class RequestApiTest extends TestCase
         $request = $this->submitRequest($requester);
 
         RequestWorkflow::changeState($request, RequestState::InProgress, $agent);
-        RequestWorkflow::changeState($request, RequestState::Resolved, $agent);
+        RequestWorkflow::changeState($request, RequestState::Resolved, $agent, 'Fixed');
 
         Sanctum::actingAs($requester);
 

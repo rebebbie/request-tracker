@@ -76,8 +76,8 @@ class RequestWorkflow
         $request->refresh();
     }
 
-    // $reason is required when an agent puts an In Progress request On Hold
-    public static function changeState(Request $request, RequestState $newState, User $by, ?string $reason = null): void
+    // $note is required when an agent moves an In Progress request to On Hold (hold reason) or Resolved (resolution notes)
+    public static function changeState(Request $request, RequestState $newState, User $by, ?string $note = null): void
     {
         Gate::forUser($by)->authorize('changeState', $request);
 
@@ -87,7 +87,7 @@ class RequestWorkflow
             ? $currentState->agentCanChangeTo($newState)
             : $currentState->requesterCanChangeTo($newState);
 
-        self::applyStateChange($request, $currentState, $newState, $userCanChange, $by, $reason);
+        self::applyStateChange($request, $currentState, $newState, $userCanChange, $by, $note);
     }
 
     // for automatic changes such as auto-closing resolved requests after a week of inactivity
@@ -98,7 +98,7 @@ class RequestWorkflow
         self::applyStateChange($request, $currentState, $newState, $currentState->agentCanChangeTo($newState), null, null);
     }
 
-    private static function applyStateChange(Request $request, RequestState $currentState, RequestState $newState, bool $allowed, ?User $by, ?string $reason): void
+    private static function applyStateChange(Request $request, RequestState $currentState, RequestState $newState, bool $allowed, ?User $by, ?string $note): void
     {
         if ($currentState === $newState) {
             throw ValidationException::withMessages(['state_id' => "This request is already {$currentState->name}."]);
@@ -108,11 +108,15 @@ class RequestWorkflow
             throw ValidationException::withMessages(['state_id' => "You cannot change this request from {$currentState->name} to {$newState->name}."]);
         }
 
-        if ($currentState === RequestState::InProgress && $newState === RequestState::OnHold && blank($reason)) {
-            throw ValidationException::withMessages(['reason' => 'A reason is required to put a request on hold.']);
+        if ($currentState === RequestState::InProgress && $newState === RequestState::OnHold && blank($note)) {
+            throw ValidationException::withMessages(['note' => 'A reason is required to put a request on hold.']);
         }
 
-        DB::transaction(function () use ($request, $currentState, $newState, $by, $reason): void {
+        if ($currentState === RequestState::InProgress && $newState === RequestState::Resolved && blank($note)) {
+            throw ValidationException::withMessages(['note' => 'Resolution notes are required to resolve a request.']);
+        }
+
+        DB::transaction(function () use ($request, $currentState, $newState, $by, $note): void {
             $request->state_id = $newState->value;
             $request->save();
 
@@ -120,7 +124,7 @@ class RequestWorkflow
                 'field' => 'state_id',
                 'old_value' => $currentState->value,
                 'new_value' => $newState->value,
-                'body' => $reason,
+                'body' => $note,
             ]);
         });
     }

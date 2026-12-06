@@ -30,7 +30,7 @@ class ViewRequestPageTest extends TestCase
         $request = $this->submitRequest($requester);
 
         RequestWorkflow::changeState($request, RequestState::InProgress, $agent);
-        RequestWorkflow::changeState($request, RequestState::Resolved, $agent);
+        RequestWorkflow::changeState($request, RequestState::Resolved, $agent, 'Fixed');
 
         $this->openViewPage($request, $requester)
             ->callAction('state_Closed')

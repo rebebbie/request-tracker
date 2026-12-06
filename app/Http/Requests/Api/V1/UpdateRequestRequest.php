@@ -23,8 +23,7 @@ class UpdateRequestRequest extends FormRequest
     {
         return [
             'state_id' => ['required', 'integer', 'exists:state,state_id'],
-            // RequestWorkflow requires it when moving In Progress -> On Hold
-            'reason' => ['nullable', 'string', 'max:1000'],
+            'note' => ['nullable', 'string', 'max:1000'],
         ];
     }
 }
