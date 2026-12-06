@@ -84,6 +84,15 @@ class RequestWorkflow
 
         $currentState = RequestState::from($request->state_id);
 
+        if ($by->isAgent()
+            && $currentState === RequestState::New
+            && $newState === RequestState::InProgress
+            && $request->assigned_agent_id === null) {
+            app(self::class)->assign($request, $by, $by);
+
+            return;
+        }
+
         $userCanChange = $by->isAgent()
             ? $currentState->agentCanChangeTo($newState)
             : $currentState->requesterCanChangeTo($newState);
