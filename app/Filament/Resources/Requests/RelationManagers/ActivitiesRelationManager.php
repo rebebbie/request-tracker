@@ -122,10 +122,12 @@ class ActivitiesRelationManager extends RelationManager
 
                     ViewColumn::make('body')
                         ->view('filament.tables.columns.comment-box')
-                        ->state(function (RequestActivity $record): ?RichContentRenderer {
+                        ->state(function (RequestActivity $record): RichContentRenderer|string|null {
                             return match ($record->type) {
                                 'created' => RichContentRenderer::make($record->body ?? $this->getOwnerRecord()->description),
                                 'comment' => RichContentRenderer::make($record->body),
+                                'state_change' => $record->body, 
+
                                 default => null,
                             };
                         }),

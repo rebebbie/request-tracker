@@ -69,6 +69,7 @@ class RequestController extends Controller
             $request,
             RequestState::from($httpRequest->validated('state_id')),
             $httpRequest->user(),
+            $httpRequest->validated('reason'),
         );
 
         // look it up again so the response has the new state and state_change activity

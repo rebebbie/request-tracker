@@ -23,6 +23,7 @@ class ActivityResource extends JsonResource
         $body = match ($this->type) {
             'created' => $this->body ?? $this->request?->description,
             'comment' => $this->body,
+            'state_change' => $this->body, 
             default => null,
         };
 

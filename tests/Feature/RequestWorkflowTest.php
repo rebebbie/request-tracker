@@ -37,7 +37,7 @@ class RequestWorkflowTest extends TestCase
         $request = $this->submitRequest($requester);
 
         RequestWorkflow::changeState($request, RequestState::InProgress, $agent);
-        RequestWorkflow::changeState($request, RequestState::OnHold, $agent);
+        RequestWorkflow::changeState($request, RequestState::OnHold, $agent, 'Waiting on vendor');
 
         $this->assertRequestHasState($request, RequestState::OnHold, $agent);
         $this->assertStateChangeRecorded($request, RequestState::InProgress, RequestState::OnHold, $agent);
@@ -63,7 +63,7 @@ class RequestWorkflowTest extends TestCase
         $request = $this->submitRequest($requester);
 
         RequestWorkflow::changeState($request, RequestState::InProgress, $agent);
-        RequestWorkflow::changeState($request, RequestState::OnHold, $agent);
+        RequestWorkflow::changeState($request, RequestState::OnHold, $agent, 'Waiting on vendor');
         RequestWorkflow::changeState($request, RequestState::InProgress, $agent);
 
         $this->assertRequestHasState($request, RequestState::InProgress, $agent);
@@ -174,7 +174,7 @@ class RequestWorkflowTest extends TestCase
         $request = $this->submitRequest($requester);
 
         RequestWorkflow::changeState($request, RequestState::InProgress, $agent);
-        RequestWorkflow::changeState($request, RequestState::OnHold, $agent);
+        RequestWorkflow::changeState($request, RequestState::OnHold, $agent, 'Waiting on vendor');
 
         $this->assertThrows(
             fn () => RequestWorkflow::changeState($request, RequestState::New, $agent),
@@ -192,7 +192,7 @@ class RequestWorkflowTest extends TestCase
         $request = $this->submitRequest($requester);
 
         RequestWorkflow::changeState($request, RequestState::InProgress, $agent);
-        RequestWorkflow::changeState($request, RequestState::OnHold, $agent);
+        RequestWorkflow::changeState($request, RequestState::OnHold, $agent, 'Waiting on vendor');
 
         $this->assertThrows(
             fn () => RequestWorkflow::changeState($request, RequestState::Resolved, $agent),
@@ -210,7 +210,7 @@ class RequestWorkflowTest extends TestCase
         $request = $this->submitRequest($requester);
 
         RequestWorkflow::changeState($request, RequestState::InProgress, $agent);
-        RequestWorkflow::changeState($request, RequestState::OnHold, $agent);
+        RequestWorkflow::changeState($request, RequestState::OnHold, $agent, 'Waiting on vendor');
 
         $this->assertThrows(
             fn () => RequestWorkflow::changeState($request, RequestState::Closed, $agent),

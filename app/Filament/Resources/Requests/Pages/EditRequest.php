@@ -7,6 +7,7 @@ use App\Enums\RequestState;
 use App\Filament\Resources\Requests\RequestResource;
 use App\Services\RequestWorkflow;
 use Filament\Actions\Action;
+use Filament\Forms\Components\Textarea;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
 use Filament\Support\Icons\Heroicon;
@@ -126,8 +127,14 @@ class EditRequest extends EditRecord
                 'Resolved' => 'success',
                 default => 'gray'
             })
-            ->action(function() use($new_state) {
-                RequestWorkflow::changeState($this->record, $new_state, auth()->user());
+            ->schema($new_state === RequestState::OnHold ? [
+                Textarea::make('reason')
+                    ->label('Hold reason')
+                    ->required()
+                    ->maxLength(1000),
+            ] : null)
+            ->action(function(array $data) use($new_state) {
+                RequestWorkflow::changeState($this->record, $new_state, auth()->user(), $data['reason'] ?? null);
                 
                 //reloads page with new information; closed requests can't be edited, so show them read-only
                 $page = $new_state === RequestState::Closed ? 'view' : 'edit';
