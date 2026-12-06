@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Auth\AgentLogin;
 use App\Filament\Pages\HomeDashboard;
 use App\Filament\Resources\Requests\Widgets\StatsOverview;
 use App\Filament\Resources\Requests\Widgets\UnassignedQueue;
@@ -25,7 +26,7 @@ class AgentPanelProvider extends PanelProvider
     {
         return $panel
             ->id('agent')
-            ->login()
+            ->login(AgentLogin::class)
             ->path('agent')
             ->brandName('Home')
             ->colors([

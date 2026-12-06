@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Auth\RequesterLogin;
 use App\Filament\Pages\HomeDashboard;
 use App\Filament\Resources\Requests\Widgets\StatsOverview;
 use Filament\Http\Middleware\Authenticate;
@@ -29,7 +30,7 @@ class RequesterPanelProvider extends PanelProvider
             ->default()
             ->id('requester')
             ->path('requester')
-            ->login()
+            ->login(RequesterLogin::class)
             ->brandName('Home')
             ->colors([
                 'primary' => Color::hex('#1e3765'),
