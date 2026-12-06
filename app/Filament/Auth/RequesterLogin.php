@@ -3,6 +3,7 @@
 namespace App\Filament\Auth;
 
 use Filament\Actions\Action;
+use Filament\Auth\Http\Responses\Contracts\LoginResponse;
 use Filament\Auth\Pages\Login;
 use Filament\Schemas\Components\Actions;
 use Filament\Schemas\Components\RenderHook;
@@ -42,6 +43,14 @@ class RequesterLogin extends Login
                 $this->getMultiFactorChallengeFormContentComponent(),
                 RenderHook::make(PanelsRenderHook::AUTH_LOGIN_FORM_AFTER),
             ]);
+    }
+
+    public function authenticate(): ?LoginResponse
+    {
+        //prevents automatic redirecting to a stale link
+        session()->forget('url.intended');
+
+        return parent::authenticate();
     }
 
     protected function getAuthenticateFormAction(): Action

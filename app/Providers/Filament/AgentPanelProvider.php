@@ -43,7 +43,7 @@ class AgentPanelProvider extends PanelProvider
             ->pages([
                 HomeDashboard::class,
             ])
-            ->sidebarFullyCollapsibleOnDesktop()
+            ->topNavigation()
             ->sidebarWidth('15rem')
             ->globalSearch(false)
             ->discoverWidgets(in: app_path('Filament/Agent/Widgets'), for: 'App\Filament\Agent\Widgets')
