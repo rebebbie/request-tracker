@@ -6,8 +6,6 @@ use App\Models\Priority;
 use App\Models\Request;
 use App\Models\User;
 use Filament\Actions\ActionGroup;
-use Filament\Actions\BulkActionGroup;
-use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\CheckboxList;
@@ -291,15 +289,6 @@ class RequestsTable
                         ] : []),
                     ]),
             ])
-            ->recordActions([
-                //relevant requesters can view, agents get sent to edit
-                ActionGroup::make([
-                   ViewAction::make('view')
-                       ->hidden(fn (Request $record): bool => auth()->user()->can('update', $record)),
-                   EditAction::make('edit'),
-
-                ]),
-            ], RecordActionsPosition::BeforeColumns)
             ->toolbarActions([
             ]);
     }

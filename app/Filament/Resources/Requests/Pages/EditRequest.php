@@ -2,11 +2,11 @@
 
 namespace App\Filament\Resources\Requests\Pages;
 
+use App\Models\Request;
 use App\Enums\RequestState;
 use App\Filament\Resources\Requests\RequestResource;
 use App\Services\RequestWorkflow;
 use Filament\Actions\Action;
-use Filament\Actions\DeleteAction;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
 use Filament\Support\Icons\Heroicon;
@@ -62,7 +62,16 @@ class EditRequest extends EditRecord
                     $this->redirect(static::getResource()::getUrl('edit', ['record' => $this->record]));
                 })
                 ->visible(fn() => auth()->id() != $this->record->assigned_agent_id),
-            DeleteAction::make(),
+            Action::make('currentlyAssigned')
+                ->label(function(Request $request){
+                    return 'Assigned To: ' . 
+                        $request?->assigned_agent?->name;
+                })
+                ->visible(function(Request $request){
+                    return filled($request?->assigned_agent);
+                })
+                ->color('gray')
+                ->disabled(),
         ];
     }
     protected function mutateFormDataBeforeSave(array $data): array
