@@ -142,6 +142,12 @@ class EditRequest extends EditRecord
                 ],
                 default => null,
             })
+            ->requiresConfirmation($this->record->state_id === RequestState::Resolved->value && $new_state === RequestState::Closed)
+            ->modalIcon($new_state === RequestState::Closed ? Heroicon::OutlinedCheckCircle : null)
+            ->modalIconColor($new_state === RequestState::Closed ? 'success' : null)
+            ->modalHeading($new_state === RequestState::Closed ? 'Is everything working?' : null)
+            ->modalDescription($new_state === RequestState::Closed ? 'Close this request once you\'ve confirmed the fix works. Closed requests can\'t be re-opened.' : null)
+            ->modalSubmitActionLabel($new_state === RequestState::Closed ? 'Close request' : null)
             ->action(function(array $data) use($new_state) {
                 RequestWorkflow::changeState($this->record, $new_state, auth()->user(), $data['note'] ?? null);
                 
