@@ -32,6 +32,7 @@ class RequestApiTest extends TestCase
 
         $response = $this->patchJson($this->requestUrl($request), [
             'state_id' => RequestState::InProgress->value,
+            'note' => 'Still broken',
         ]);
 
         $response->assertOk();

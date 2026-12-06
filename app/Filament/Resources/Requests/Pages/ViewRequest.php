@@ -7,6 +7,7 @@ use App\Filament\Resources\Requests\RequestResource;
 use App\Services\RequestWorkflow;
 use Filament\Resources\Pages\ViewRecord;
 use Filament\Actions\Action;
+use Filament\Forms\Components\Textarea;
 use Illuminate\Contracts\Support\Htmlable;
 
 class ViewRequest extends ViewRecord
@@ -49,8 +50,14 @@ class ViewRequest extends ViewRecord
                 'InProgress' => 'warning',
                 default => 'success'
             })
-            ->action(function() use($new_state) {
-                RequestWorkflow::changeState($this->record, $new_state, auth()->user());
+            ->schema($this->record->state_id === RequestState::Resolved->value && $new_state === RequestState::InProgress ? [
+                Textarea::make('note')
+                    ->label('Re-open reason')
+                    ->required()
+                    ->maxLength(1000),
+            ] : null)
+            ->action(function(array $data) use($new_state) {
+                RequestWorkflow::changeState($this->record, $new_state, auth()->user(), $data['note'] ?? null);
                 
                 //reloads page with new information
                 //(mount() forwards agents to edit if the request is still editable)

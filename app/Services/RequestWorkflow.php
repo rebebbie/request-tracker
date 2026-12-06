@@ -76,7 +76,8 @@ class RequestWorkflow
         $request->refresh();
     }
 
-    // $note is required when an agent moves an In Progress request to On Hold (hold reason) or Resolved (resolution notes)
+    // $note is required for In Progress -> On Hold (hold reason), In Progress -> Resolved (resolution notes)
+    // and Resolved -> In Progress (re-open reason)
     public static function changeState(Request $request, RequestState $newState, User $by, ?string $note = null): void
     {
         Gate::forUser($by)->authorize('changeState', $request);
@@ -114,6 +115,10 @@ class RequestWorkflow
 
         if ($currentState === RequestState::InProgress && $newState === RequestState::Resolved && blank($note)) {
             throw ValidationException::withMessages(['note' => 'Resolution notes are required to resolve a request.']);
+        }
+
+        if ($currentState === RequestState::Resolved && $newState === RequestState::InProgress && blank($note)) {
+            throw ValidationException::withMessages(['note' => 'A reason is required to re-open a request.']);
         }
 
         DB::transaction(function () use ($request, $currentState, $newState, $by, $note): void {
